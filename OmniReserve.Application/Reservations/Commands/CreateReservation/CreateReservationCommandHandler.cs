@@ -15,6 +15,7 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
 
     public async Task<Guid> Handle(CreateReservationCommand request, CancellationToken cancellationToken)
     {
+        // 1. REGLA INVARIANTE: Validación de Disponibilidad Dependiente del Estado
         bool isAvailable = await _reservationRepository.IsRoomAvailableAsync(
             request.RoomId, 
             request.StartDate, 
@@ -22,9 +23,12 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
 
         if (!isAvailable)
         {
+            // Rechaza la operación arrojando excepción.
+            // En el futuro interceptaremos este error genérico con Middlewares.
             throw new Exception("La habitación seleccionada ya está ocupada en el rango de fechas solicitado.");
         }
 
+        // 2. Creación y Persistencia (Solo se ejecuta si hay disponibilidad)
         var reservation = new Reservation(request.RoomId, request.UserId, request.StartDate, request.EndDate);
         
         await _reservationRepository.AddAsync(reservation);
