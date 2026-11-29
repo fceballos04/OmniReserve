@@ -20,6 +20,8 @@ public static class DependencyInjection
         // Dentro del método AddInfrastructure...
         services.AddScoped<IReservationRepository, ReservationRepository>();
 
+        services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+
         return services;
     }
 }
