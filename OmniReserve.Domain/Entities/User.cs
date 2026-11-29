@@ -17,6 +17,8 @@ public class User
     // Propiedad de Navegación de Colección
     public ICollection<Reservation> Reservations { get; private set; } = new List<Reservation>();
 
+    public string PasswordHash { get; private set; }
+
     public User(string firstName, string lastName, EmailAddress email, string passwordHash, Role role)
     {
         if (string.IsNullOrWhiteSpace(firstName)) throw new ArgumentNullException(nameof(firstName));
