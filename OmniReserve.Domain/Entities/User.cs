@@ -11,13 +11,14 @@ public class User
 
     public EmailAddress Email { get; private set; }
 
+    // El dominio fuerza la intención del diseño: Esto no es texto plano.
     public string PasswordHash { get; private set; }
+    
     public Role Role { get; private set; }
     
     // Propiedad de Navegación de Colección
     public ICollection<Reservation> Reservations { get; private set; } = new List<Reservation>();
-
-    public string PasswordHash { get; private set; }
+    
 
     public User(string firstName, string lastName, EmailAddress email, string passwordHash, Role role)
     {
