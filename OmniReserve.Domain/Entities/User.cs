@@ -1,4 +1,4 @@
-using OmniReserve.Domain.Enums;
+using OmniReserve.Domain.Constants;
 using OmniReserve.Domain.ValueObjects;
 
 namespace OmniReserve.Domain.Entities;
@@ -14,7 +14,7 @@ public class User
     // El dominio fuerza la intención del diseño: Esto no es texto plano.
     public string PasswordHash { get; private set; }
     
-    public Role Role { get; private set; }
+    public string Role { get; private set; }
     
     // Propiedad de Navegación de Colección
     public ICollection<Reservation> Reservations { get; private set; } = new List<Reservation>();
@@ -32,6 +32,14 @@ public class User
         LastName = lastName;
         Email = email;
         PasswordHash = passwordHash;
-        Role = role;
+
+        // Asignación por defecto de seguridad (Principle of Least Privilege)
+        Role = Roles.Client;
+    }
+
+    // Método para casos de administración interna
+    public void PromoteToAdmin()
+    {
+        Role = Roles.Admin;
     }
 }
