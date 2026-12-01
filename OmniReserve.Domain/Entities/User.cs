@@ -33,9 +33,11 @@ public class User
         Email = email;
         PasswordHash = passwordHash;
 
+        // Asignación por defecto de seguridad (Principle of Least Privilege)
         Role = Roles.Client;
     }
 
+    // Método para casos de administración interna
     public void PromoteToAdmin()
     {
         Role = Roles.Admin;
