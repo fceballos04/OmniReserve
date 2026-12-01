@@ -12,6 +12,7 @@ public class JwtProvider : IJwtProvider
 {
     private readonly JwtSettings _jwtSettings;
 
+    // Uso de IOptions en lugar de IConfiguration puro (Mejor práctica)
     public JwtProvider(IOptions<JwtSettings> jwtOptions)
     {
         _jwtSettings = jwtOptions.Value;
@@ -22,6 +23,7 @@ public class JwtProvider : IJwtProvider
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Email, user.Email.Value), // Asumiendo EmailAddress
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
