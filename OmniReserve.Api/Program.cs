@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Infrastructure.Security;
+using Microsoft.Extensions.Caching.Distributed; // No olvidar este using implícito
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,8 @@ var jwtSettingsSection = builder.Configuration.GetSection(JwtSettings.SectionNam
 var secret = jwtSettingsSection["Secret"];
 var issuer = jwtSettingsSection["Issuer"];
 var audience = jwtSettingsSection["Audience"];
+
+
 
 // 2. Configurar el Middleware de Autenticación
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -38,6 +41,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret!))
         };
     });
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("RedisConnection");
+    // Opcional: prefijo para las llaves, muy útil si varios microservicios usan el mismo Redis
+    options.InstanceName = "OmniReserve_"; 
+});
 
 // Se asume Authorization configurado (generalmente por defecto o explícito)
 builder.Services.AddAuthorization();
