@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace OmniReserve.IntegrationTests;
@@ -9,6 +11,7 @@ public class RoomsControllerTests
     [Fact]
     public async Task GetRooms_ReturnsOk()
     {
+        
     // Arrange (Usando la nueva clase)
     var factory = new OmniReserveWebApplicationFactory(); 
     var client = factory.CreateClient();
@@ -56,4 +59,37 @@ public class RoomsControllerTests
     // Assert
     Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task CreateRoom_ReturnsCreatedResponse()
+    {
+        // 1. Arrange
+        var factory = new OmniReserveWebApplicationFactory();
+        var client = factory.CreateClient();
+
+        // Construir el Request DTO coincidiendo con CreateRoomCommand (Día 04/05)
+        var newRoom = new 
+        { 
+            RoomNumber = "999", 
+            Type = 2, // RoomType.Suite
+            PricePerNight = 500m 
+        };
+
+        var content = new StringContent(
+            JsonSerializer.Serialize(newRoom),
+            Encoding.UTF8,
+            "application/json"
+        );
+
+        // 2. Act
+        // Enviamos el POST para guardar en base de datos
+        var response = await client.PostAsync("/api/rooms", content);
+
+        // 3. Assert
+        // Validamos que el servidor haya respondido con un 201 Created
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        
+        // (Opcional) Validar que el header Location exista para HATEOAS
+        Assert.NotNull(response.Headers.Location);
+    } 
 }
