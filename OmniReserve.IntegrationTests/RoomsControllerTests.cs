@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace OmniReserve.IntegrationTests;
@@ -9,14 +11,28 @@ public class RoomsControllerTests
     [Fact]
     public async Task GetRooms_ReturnsOk()
     {
-    // Arrange (Usando la nueva clase)
+    // 1. Arrange (Usando la nueva clase)
     var factory = new OmniReserveWebApplicationFactory(); 
     var client = factory.CreateClient();
 
-    // Act
+    // Construir el Request DTO coincidiendo con CreateRoomCommand (Día 04/05)
+    var newRoom = new 
+    { 
+        RoomNumber = "999", 
+        Type = 2, // RoomType.Suite
+        PricePerNight = 500m 
+    };
+
+    var content = new StringContent(
+    JsonSerializer.Serialize(newRoom),
+    Encoding.UTF8,
+    "application/json"
+    );
+
+    // 2. Act
     var response = await client.GetAsync("/api/rooms");
 
-    // Assert
+    // 3. Assert
     Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
