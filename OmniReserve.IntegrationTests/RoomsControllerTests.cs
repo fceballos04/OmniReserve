@@ -19,4 +19,19 @@ public class RoomsControllerTests
         // 3. Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+public async Task GetRoomById_WhenRoomDoesNotExist_ReturnsNotFound()
+{
+    // Arrange
+    var factory = new WebApplicationFactory<Program>();
+    var client = factory.CreateClient();
+    var fakeId = Guid.NewGuid(); // Un ID que es imposible que exista
+
+    // Act
+    var response = await client.GetAsync($"/api/rooms/{fakeId}");
+
+    // Assert
+    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+}
 }
