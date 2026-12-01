@@ -14,10 +14,13 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// 1. Extraer la configuración usando el nombre de la sección
+var jwtSettingsSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var secret = jwtSettingsSection["Secret"];
 var issuer = jwtSettingsSection["Issuer"];
 var audience = jwtSettingsSection["Audience"];
 
+// 2. Configurar el Middleware de Autenticación
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -53,8 +56,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseAuthentication(); // <-- SIEMPRE PRIMERO
+app.UseAuthorization(); // <-- DESPUÉS
 app.MapControllers();
 
 app.Run();
