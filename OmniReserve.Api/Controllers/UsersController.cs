@@ -12,5 +12,9 @@ public class UsersController : ControllerBase
 
     [HttpPost("login")]
     [EnableRateLimiting("AuthLimit")] // El escudo táctico
-
+    public async Task<IActionResult> Login([FromBody] LoginUserCommand command)
+    {
+        var token = await _sender.Send(command);
+        return Ok(new { Token = token });
+    }
 }
