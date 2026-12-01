@@ -67,6 +67,15 @@ builder.Services.AddRateLimiter(options =>
         opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         opt.QueueLimit = 0; // Se rechaza inmediatamente el excedente
     });
+
+    // NUEVA Política Restrictiva (Día 21 Tarea)
+    options.AddFixedWindowLimiter("AuthLimit", opt =>
+    {
+        opt.PermitLimit = 3; // Límite brutal: 3 intentos
+        opt.Window = TimeSpan.FromSeconds(30); // Cada 30 segundos
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0; // Rechazo absoluto inmediato
+    });
 });
 
 var app = builder.Build();
