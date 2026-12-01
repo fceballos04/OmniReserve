@@ -15,6 +15,7 @@ public class GetAllReservationsQueryHandler : IRequestHandler<GetAllReservations
 
     public async Task<List<Reservation>> Handle(GetAllReservationsQuery request, CancellationToken cancellationToken)
     {
+        // Se asume la existencia de GetAllAsync en el repositorio.
         return await _reservationRepository.GetAllAsync();
     }
 }
