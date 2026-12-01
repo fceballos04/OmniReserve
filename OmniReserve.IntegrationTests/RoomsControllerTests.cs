@@ -11,28 +11,15 @@ public class RoomsControllerTests
     [Fact]
     public async Task GetRooms_ReturnsOk()
     {
-    // 1. Arrange (Usando la nueva clase)
+        
+    // Arrange (Usando la nueva clase)
     var factory = new OmniReserveWebApplicationFactory(); 
     var client = factory.CreateClient();
 
-    // Construir el Request DTO coincidiendo con CreateRoomCommand (Día 04/05)
-    var newRoom = new 
-    { 
-        RoomNumber = "999", 
-        Type = 2, // RoomType.Suite
-        PricePerNight = 500m 
-    };
-
-    var content = new StringContent(
-    JsonSerializer.Serialize(newRoom),
-    Encoding.UTF8,
-    "application/json"
-    );
-
-    // 2. Act
+    // Act
     var response = await client.GetAsync("/api/rooms");
 
-    // 3. Assert
+    // Assert
     Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
@@ -72,4 +59,37 @@ public class RoomsControllerTests
     // Assert
     Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task CreateRoom_ReturnsCreatedResponse()
+    {
+        // 1. Arrange
+        var factory = new OmniReserveWebApplicationFactory();
+        var client = factory.CreateClient();
+
+        // Construir el Request DTO coincidiendo con CreateRoomCommand (Día 04/05)
+        var newRoom = new 
+        { 
+            RoomNumber = "999", 
+            Type = 2, // RoomType.Suite
+            PricePerNight = 500m 
+        };
+
+        var content = new StringContent(
+            JsonSerializer.Serialize(newRoom),
+            Encoding.UTF8,
+            "application/json"
+        );
+
+        // 2. Act
+        // Enviamos el POST para guardar en base de datos
+        var response = await client.PostAsync("/api/rooms", content);
+
+        // 3. Assert
+        // Validamos que el servidor haya respondido con un 201 Created
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        
+        // (Opcional) Validar que el header Location exista para HATEOAS
+        Assert.NotNull(response.Headers.Location);
+    } 
 }
