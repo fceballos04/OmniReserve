@@ -100,4 +100,6 @@ app.UseAuthentication(); // <-- SIEMPRE PRIMERO
 app.UseAuthorization(); // <-- DESPUÉS
 app.MapControllers();
 
+public partial class Program { }
+
 app.Run();
