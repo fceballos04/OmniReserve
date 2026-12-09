@@ -1,7 +1,8 @@
 version: '3.8'
 
 services:
-db:
+  # Servicio de Base de Datos
+  db:
     image: postgres:15-alpine
     container_name: omnireserve_postgres
     environment:
@@ -13,18 +14,34 @@ db:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-    redis:
-    image: redis:alpine
-    container_name: omnireserve-redis
+  # Servicio de Caché Distribuida (del Día 20)
+  redis:
+    image: redis:7-alpine
+    container_name: omnireserve_redis
     ports:
       - "6379:6379"
-    restart: always
 
-      api:
+  # Servicio de la API
+  api:
     image: omnireserve-api:1.0
-
-        container_name: omnireserve_api
+    # Opcionalmente, si quieren que compose lo compile por ellos:
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    container_name: omnireserve_api
     depends_on:
+      - db
+      - redis
+    ports:
+      - "8080:8080"
+    environment:
+      # Sobrescribir las cadenas de conexión usando convenciones de jerarquía de .NET (doble guion bajo)
+      # El HOST debe ser el nombre del servicio en la red de Docker ('db' y 'redis')
+      - ConnectionStrings__OmniReserveDb=Host=db;Port=5432;Database=OmniReserveDb;Username=postgres;Password=postgres;
+      - ConnectionStrings__RedisConnection=redis:6379
+      # Para entornos de desarrollo (permite swagger)
+      - ASPNETCORE_ENVIRONMENT=Development
 
-    volumes:
+# Persistencia de datos para la DB
+volumes:
   postgres_data:
