@@ -5,10 +5,12 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Infrastructure.Security;
 using Microsoft.Extensions.Caching.Distributed; // No olvidar este using implícito
+using HealthChecks.UI.Client; // Requerido para UIResponseWriter
+
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Agregar el servicio generador de Swagger (DI)
+// #1. Agregar el servicio generador de Swagger (DI)
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -17,7 +19,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// 1. Extraer la configuración usando el nombre de la sección
+// #1. Extraer la configuración usando el nombre de la sección
 var jwtSettingsSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var secret = jwtSettingsSection["Secret"];
 var issuer = jwtSettingsSection["Issuer"];
@@ -98,7 +100,7 @@ builder.Services.AddSwaggerGen(options =>
 
     var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
-    // 1. Agregar la Definición de Seguridad (El botón en la UI)
+    // #1. Agregar la Definición de Seguridad (El botón en la UI)
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -109,7 +111,7 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Ingrese 'Bearer' [espacio] y luego su token válido.\r\n\r\nEjemplo: \"Bearer eyJhbGciOiJIUzI1Ni...\""
     });
 
-    // 2. Aplicar el Requisito Globalmente a todos los endpoints
+    // #2. Aplicar el Requisito Globalmente a todos los endpoints
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
@@ -125,6 +127,21 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 });
+
+// 1. Obtener las cadenas de conexión (definidas en los Días 10 y 20)
+var pgConnectionString = builder.Configuration.GetConnectionString("OmniReserveDb");
+var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection"); // Asumiendo que existe
+
+// #2. Configurar el pipeline de Health Checks
+builder.Services.AddHealthChecks()
+    .AddNpgSql(
+        connectionString: pgConnectionString, 
+        name: "OmniReserve_Postgres", 
+        tags: new[] { "database", "sql" })
+    .AddRedis(
+        redisConnectionString: redisConnectionString,
+        name: "OmniReserve_Redis",
+        tags: new[] { "cache", "redis" });
 
 var app = builder.Build();
 
@@ -149,5 +166,12 @@ app.UseAuthorization(); // <-- DESPUÉS
 app.MapControllers();
 
 public partial class Program { }
+
+// #3. Mapear el endpoint de salida JSON
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    // Reemplaza la salida de texto plano con un documento JSON detallado
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
