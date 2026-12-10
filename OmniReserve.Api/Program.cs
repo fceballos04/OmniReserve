@@ -173,3 +173,61 @@ try
             name: "OmniReserve_Redis",
             tags: new[] { "cache", "redis" });
 
+    // ==========================================
+    // 8. CONSTRUCCIÓN DE LA APLICACIÓN
+    // ==========================================
+
+    var app = builder.Build();
+
+    app.UseHttpsRedirection();
+
+    app.UseRouting();
+
+    // Rate Limiting
+    app.UseRateLimiter();
+
+    // Middleware global de excepciones
+    app.UseMiddleware<OmniReserve.Api.Middlewares.GlobalExceptionHandlingMiddleware>();
+
+    // Swagger
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI();
+    }
+
+    // Autenticación y autorización
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    // Controladores
+    app.MapControllers();
+
+    // ==========================================
+    // 9. ENDPOINT HEALTH CHECKS
+    // ==========================================
+
+    app.MapHealthChecks("/health", new HealthCheckOptions
+    {
+        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+    });
+
+    // ==========================================
+    // 10. EJECUCIÓN DE LA APLICACIÓN
+    // ==========================================
+
+    Log.Information("OmniReserve está lista para recibir solicitudes.");
+
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "La aplicación crasheó al arrancar.");
+}
+finally
+{
+    Log.CloseAndFlush();
+}
+
+// Necesario para las pruebas de integración
+public partial class Program { }
