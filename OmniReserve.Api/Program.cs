@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Infrastructure.Security;
 using Microsoft.Extensions.Caching.Distributed; // No olvidar este using implícito
+using HealthChecks.UI.Client; // Requerido para UIResponseWriter
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -126,6 +128,21 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+// 1. Obtener las cadenas de conexión (definidas en los Días 10 y 20)
+var pgConnectionString = builder.Configuration.GetConnectionString("OmniReserveDb");
+var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection"); // Asumiendo que existe
+
+// 2. Configurar el pipeline de Health Checks
+builder.Services.AddHealthChecks()
+    .AddNpgSql(
+        connectionString: pgConnectionString, 
+        name: "OmniReserve_Postgres", 
+        tags: new[] { "database", "sql" })
+    .AddRedis(
+        redisConnectionString: redisConnectionString,
+        name: "OmniReserve_Redis",
+        tags: new[] { "cache", "redis" });
+
 var app = builder.Build();
 
 app.UseHttpsRedirection();
@@ -149,5 +166,12 @@ app.UseAuthorization(); // <-- DESPUÉS
 app.MapControllers();
 
 public partial class Program { }
+
+// 3. Mapear el endpoint de salida JSON
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    // Reemplaza la salida de texto plano con un documento JSON detallado
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
